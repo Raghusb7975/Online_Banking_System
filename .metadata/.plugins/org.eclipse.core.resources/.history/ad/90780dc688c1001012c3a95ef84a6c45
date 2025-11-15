@@ -1,0 +1,10 @@
+package com.mgdbank.dao;
+
+public class TransactionDAO {
+
+	public int getRecentTransactionsCount(int userId) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+}

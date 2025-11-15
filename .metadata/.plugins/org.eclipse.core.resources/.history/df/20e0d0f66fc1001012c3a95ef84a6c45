@@ -1,0 +1,105 @@
+package com.mgdbank.controller;
+
+import com.mgdbank.dao.AccountDAO;
+import com.mgdbank.model.Account;
+import com.mgdbank.model.User;
+import javax.servlet.*;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.*;
+import java.io.IOException;
+
+@WebServlet("/transfer")
+public class TransferServlet extends HttpServlet {
+    private AccountDAO accountDAO;
+    
+    @Override
+    public void init() throws ServletException {
+        accountDAO = new AccountDAO();
+    }
+    
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        
+        HttpSession session = request.getSession();
+        User user = (User) session.getAttribute("user");
+        
+        if (user == null) {
+            response.sendRedirect("login.jsp");
+            return;
+        }
+        
+        // Get user's accounts for dropdown
+        java.util.List<Account> userAccounts = accountDAO.getAccountsByUserId(user.getUserId());
+        request.setAttribute("accounts", userAccounts);
+        
+        request.getRequestDispatcher("transfer.jsp").forward(request, response);
+    }
+    
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        
+        HttpSession session = request.getSession();
+        User user = (User) session.getAttribute("user");
+        
+        if (user == null) {
+            response.sendRedirect("login.jsp");
+            return;
+        }
+        
+        try {
+            int fromAccountId = Integer.parseInt(request.getParameter("fromAccount"));
+            String toAccountNumber = request.getParameter("toAccount");
+            double amount = Double.parseDouble(request.getParameter("amount"));
+            String description = request.getParameter("description");
+            
+            // Validate amount
+            if (amount <= 0) {
+                request.setAttribute("error", "Amount must be greater than zero");
+                doGet(request, response);
+                return;
+            }
+            
+            // Get recipient account
+            Account recipientAccount = accountDAO.getAccountByNumber(toAccountNumber);
+            if (recipientAccount == null) {
+                request.setAttribute("error", "Recipient account not found");
+                doGet(request, response);
+                return;
+            }
+            
+            // Check if transferring to own account
+            if (fromAccountId == recipientAccount.getAccountId()) {
+                request.setAttribute("error", "Cannot transfer to the same account");
+                doGet(request, response);
+                return;
+            }
+            
+            // Perform transfer
+            boolean success = accountDAO.transferFunds(fromAccountId, recipientAccount.getAccountId(), amount);
+            
+            if (success) {
+                // Update session with latest account data
+                Account updatedAccount = accountDAO.getAccountById(fromAccountId);
+                session.setAttribute("account", updatedAccount);
+                
+                request.setAttribute("message", "Transfer of ₹" + amount + " successful!");
+                request.setAttribute("success", true);
+            } else {
+                request.setAttribute("error", "Transfer failed. Please check balance and try again.");
+            }
+            
+            // Reload accounts for dropdown
+            java.util.List<Account> userAccounts = accountDAO.getAccountsByUserId(user.getUserId());
+            request.setAttribute("accounts", userAccounts);
+            
+            request.getRequestDispatcher("transfer.jsp").forward(request, response);
+            
+        } catch (NumberFormatException e) {
+            request.setAttribute("error", "Invalid input format");
+            doGet(request, response);
+        } catch (Exception e) {
+            request.setAttribute("error", "System error: " + e.getMessage());
+            doGet(request, response);
+        }
+    }
+}

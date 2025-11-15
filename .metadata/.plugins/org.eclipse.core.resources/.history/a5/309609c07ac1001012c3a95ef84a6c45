@@ -1,0 +1,5 @@
+package com.mgdbank.dao;
+
+public class TransactionDAO {
+
+}

@@ -1,0 +1,54 @@
+package com.mgdbank.dao;
+
+import com.mgdbank.util.DatabaseUtil;
+import java.sql.*;
+
+public class TransactionDAO {
+    
+    public int getRecentTransactionsCount(int userId) {
+        String sql = "SELECT COUNT(*) as transaction_count " +
+                    "FROM transactions t " +
+                    "JOIN accounts a ON (t.from_account_id = a.account_id OR t.to_account_id = a.account_id) " +
+                    "WHERE a.user_id = ? AND t.transaction_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
+        
+        try (Connection conn = DatabaseUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setInt(1, userId);
+            ResultSet rs = pstmt.executeQuery();
+            
+            if (rs.next()) {
+                int count = rs.getInt("transaction_count");
+                System.out.println("DEBUG: Found " + count + " recent transactions for user_id: " + userId);
+                return count;
+            }
+        } catch (SQLException e) {
+            System.out.println("ERROR in getRecentTransactionsCount: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return 0;
+    }
+    
+    // Additional method to get transaction history
+    public int getUserTransactionCount(int userId) {
+        String sql = "SELECT COUNT(*) as total_count " +
+                    "FROM transactions t " +
+                    "JOIN accounts a ON (t.from_account_id = a.account_id OR t.to_account_id = a.account_id) " +
+                    "WHERE a.user_id = ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setInt(1, userId);
+            ResultSet rs = pstmt.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt("total_count");
+            }
+        } catch (SQLException e) {
+            System.out.println("ERROR in getUserTransactionCount: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return 0;
+    }
+}

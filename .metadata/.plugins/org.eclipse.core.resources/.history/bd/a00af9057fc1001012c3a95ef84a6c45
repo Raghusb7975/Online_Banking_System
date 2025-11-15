@@ -1,0 +1,105 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.mgdbank.model.User, com.mgdbank.model.Account, java.util.List" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Fund Transfer - MGB Bank</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+        button { background: #2ecc71; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #27ae60; }
+        .alert { padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .rupee-symbol { font-weight: bold; color: #2ecc71; }
+        .balance { font-size: 18px; color: #27ae60; font-weight: bold; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Fund Transfer</h1>
+        
+        <!-- Success/Error Messages -->
+        <% if (request.getAttribute("message") != null) { %>
+            <div class="alert success">
+                ✅ ${message}
+            </div>
+        <% } %>
+        
+        <% if (request.getAttribute("error") != null) { %>
+            <div class="alert error">
+                ❌ ${error}
+            </div>
+        <% } %>
+        
+        <!-- Transfer Form -->
+        <form action="transfer" method="post">
+            <div class="form-group">
+                <label for="fromAccount">From Account:</label>
+                <select id="fromAccount" name="fromAccount" required>
+                    <option value="">Select Your Account</option>
+                    <% 
+                        List<Account> accounts = (List<Account>) request.getAttribute("accounts");
+                        if (accounts != null) {
+                            for (Account account : accounts) {
+                    %>
+                        <option value="<%= account.getAccountId() %>">
+                            <%= account.getAccountNumber() %> - ₹<%= String.format("%.2f", account.getBalance()) %> (<%= account.getAccountType() %>)
+                        </option>
+                    <% 
+                            }
+                        }
+                    %>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="toAccount">To Account Number:</label>
+                <input type="text" id="toAccount" name="toAccount" 
+                       placeholder="Enter recipient's account number" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="amount">Amount <span class="rupee-symbol">(₹)</span>:</label>
+                <input type="number" id="amount" name="amount" 
+                       step="0.01" min="1" max="1000000"
+                       placeholder="Enter amount in Rupees" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description (Optional):</label>
+                <textarea id="description" name="description" 
+                         placeholder="Add a note for this transfer" rows="3"></textarea>
+            </div>
+            
+            <button type="submit">Transfer Funds</button>
+        </form>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="account.jsp" style="color: #3498db; text-decoration: none;">← Back to Dashboard</a>
+        </div>
+        
+        <!-- Current Balance Display -->
+        <% 
+            Account currentAccount = (Account) session.getAttribute("account");
+            if (currentAccount != null) { 
+        %>
+            <div class="balance" style="margin-top: 20px; padding: 15px; background: #ecf0f1; border-radius: 5px;">
+                Current Balance: <span class="rupee-symbol">₹<%= String.format("%.2f", currentAccount.getBalance()) %></span>
+            </div>
+        <% } %>
+    </div>
+    
+    <script>
+        // Update balance when account selection changes
+        document.getElementById('fromAccount').addEventListener('change', function() {
+            // You can add AJAX call here to update balance display
+        });
+    </script>
+</body>
+</html>

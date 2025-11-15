@@ -1,0 +1,5 @@
+package om.mgdbank.util;
+
+public class DatabaseUtil {
+
+}

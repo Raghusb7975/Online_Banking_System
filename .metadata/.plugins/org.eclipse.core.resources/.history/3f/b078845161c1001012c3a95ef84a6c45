@@ -1,0 +1,5 @@
+package com.mgdbank.controller;
+
+public class AuthController {
+
+}

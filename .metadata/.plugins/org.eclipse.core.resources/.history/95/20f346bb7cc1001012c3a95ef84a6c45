@@ -1,0 +1,138 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="com.mgdbank.model.User" %>
+<%@ page import="com.mgdbank.model.Account" %>
+<%@ page import="java.util.List" %>
+<%
+    if (session.getAttribute("user") == null) {
+        response.sendRedirect("login.jsp");
+        return;
+    }
+    
+    User user = (User) session.getAttribute("user");
+    List<Account> accounts = (List<Account>) request.getAttribute("accounts");
+    Account primaryAccount = (Account) session.getAttribute("account");
+%>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Accounts - MGD Bank</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <style>
+        .balance-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+        .rupee-symbol {
+            font-weight: bold;
+            color: #2ecc71;
+        }
+        .account-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+        .account-number {
+            color: #7f8c8d;
+            font-family: monospace;
+            font-size: 16px;
+        }
+        .balance {
+            font-size: 20px;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+        .account-type {
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .no-accounts {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>MGD Bank</h1>
+            <div class="user-info">
+                <span>Welcome, ${user.fullName}</span>
+                <a href="${pageContext.request.contextPath}/auth?action=logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard">
+        <div class="sidebar">
+            <ul>
+                <li><a href="dashboard.jsp">Dashboard</a></li>
+                <li class="active"><a href="account.jsp">My Accounts</a></li>
+                <li><a href="transfer">Transfer Funds</a></li>
+                <li><a href="profile.jsp">Profile</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <h2>My Accounts</h2>
+            
+            <!-- Primary Account Balance Card -->
+            <% if (primaryAccount != null) { %>
+                <div class="balance-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 15px; margin-bottom: 30px;">
+                    <h3 style="margin-top: 0; color: white;">Primary Account Balance</h3>
+                    <div class="balance-amount" style="color: white; font-size: 32px;">
+                        ₹<%= String.format("%,.2f", primaryAccount.getBalance()) %>
+                    </div>
+                    <p style="margin: 5px 0; color: #ecf0f1;">Account: <%= primaryAccount.getAccountNumber() %></p>
+                    <span class="account-type" style="background: rgba(255,255,255,0.3);">
+                        <%= primaryAccount.getAccountType() %>
+                    </span>
+                </div>
+            <% } %>
+            
+            <!-- All Accounts List -->
+            <div class="accounts-list">
+                <% if (accounts != null && !accounts.isEmpty()) { %>
+                    <% for (Account account : accounts) { %>
+                        <div class="account-card">
+                            <span class="account-type"><%= account.getAccountType() %></span>
+                            <h3><%= account.getAccountType() %> Account</h3>
+                            <p class="account-number">Account No: <%= account.getAccountNumber() %></p>
+                            <p class="balance">₹<%= String.format("%,.2f", account.getBalance()) %></p>
+                            <p style="color: #7f8c8d; font-size: 12px; margin: 5px 0;">
+                                Created: <%= account.getCreatedAt() != null ? account.getCreatedAt() : "N/A" %>
+                            </p>
+                        </div>
+                    <% } %>
+                <% } else { %>
+                    <div class="no-accounts">
+                        <h3>No Accounts Found</h3>
+                        <p>You don't have any accounts yet. Please contact support to open an account.</p>
+                    </div>
+                <% } %>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div style="margin-top: 30px; display: flex; gap: 15px;">
+                <a href="transfer" style="background: #2ecc71; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                    Transfer Funds
+                </a>
+                <a href="dashboard.jsp" style="background: #3498db; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

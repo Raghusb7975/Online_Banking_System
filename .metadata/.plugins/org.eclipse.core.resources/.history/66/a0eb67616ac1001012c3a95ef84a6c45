@@ -1,0 +1,67 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%
+    // Session check
+    if (session.getAttribute("user") == null) {
+        response.sendRedirect("login.jsp");
+        return;
+    }
+    
+    com.mgdbank.model.User user = (com.mgdbank.model.User) session.getAttribute("user");
+%>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - MGD Bank</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>MGD Bank</h1>
+            <div class="user-info">
+                <span>Welcome, <%= user.getFullName() %></span>
+                <a href="${pageContext.request.contextPath}/auth?action=logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard">
+        <div class="sidebar">
+            <ul>
+                <li class="active"><a href="dashboard.jsp">Dashboard</a></li>
+                <li><a href="accounts.jsp">My Accounts</a></li>
+                <li><a href="transfer.jsp">Transfer Funds</a></li>
+                <li><a href="profile.jsp">Profile</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <h2>Banking Dashboard</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Balance</h3>
+                    <p class="amount">$7,500.00</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Accounts</h3>
+                    <p class="count">3</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Recent Transactions</h3>
+                    <p class="count">12</p>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <a href="transfer.jsp" class="btn btn-primary">Transfer Money</a>
+                    <a href="accounts.jsp" class="btn btn-outline">View Accounts</a>
+                    <a href="profile.jsp" class="btn btn-outline">Update Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

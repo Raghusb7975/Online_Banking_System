@@ -1,0 +1,54 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%
+    if (session.getAttribute("user") == null) {
+        response.sendRedirect("login.jsp");
+        return;
+    }
+    
+    com.mgdbank.model.User user = (com.mgdbank.model.User) session.getAttribute("user");
+%>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Accounts - MGD Bank</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>MGD Bank</h1>
+            <div class="user-info">
+                <span>Welcome, ${user.fullName}</span>
+                <a href="${pageContext.request.contextPath}/auth?action=logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard">
+        <div class="sidebar">
+            <ul>
+                <li><a href="dashboard.jsp">Dashboard</a></li>
+                <li class="active"><a href="accounts.jsp">My Accounts</a></li>
+                <li><a href="transfer.jsp">Transfer Funds</a></li>
+                <li><a href="profile.jsp">Profile</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <h2>My Accounts</h2>
+            <div class="accounts-list">
+                <div class="account-card">
+                    <h3>Savings Account</h3>
+                    <p class="account-number">ACC1001</p>
+                    <p class="balance">$5,000.00</p>
+                </div>
+                <div class="account-card">
+                    <h3>Current Account</h3>
+                    <p class="account-number">ACC1002</p>
+                    <p class="balance">$2,500.00</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

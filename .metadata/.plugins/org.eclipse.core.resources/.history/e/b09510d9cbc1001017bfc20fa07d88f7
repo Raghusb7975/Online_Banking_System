@@ -1,0 +1,374 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="com.mgdbank.model.User, com.mgdbank.model.AccountApplication, java.util.List" %>
+<%
+    if (session.getAttribute("user") == null) {
+        response.sendRedirect("login.jsp");
+        return;
+    }
+    
+    User user = (User) session.getAttribute("user");
+    List<AccountApplication> applications = (List<AccountApplication>) request.getAttribute("applications");
+%>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Open New Account - MGD Bank</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background: #f5f5f5; 
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 0;
+        }
+        .header .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        .dashboard {
+            display: flex;
+            max-width: 1200px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            min-height: 600px;
+        }
+        .sidebar {
+            width: 250px;
+            background: #34495e;
+            padding: 20px 0;
+            border-radius: 10px 0 0 10px;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar li {
+            margin: 0;
+        }
+        .sidebar a {
+            display: block;
+            padding: 15px 25px;
+            color: #ecf0f1;
+            text-decoration: none;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .sidebar a:hover {
+            background: #2c3e50;
+            border-left-color: #3498db;
+        }
+        .sidebar .active a {
+            background: #2c3e50;
+            border-left-color: #2ecc71;
+            font-weight: bold;
+        }
+        .main-content {
+            flex: 1;
+            padding: 30px;
+        }
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        button {
+            background: #2ecc71;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+        }
+        button:hover {
+            background: #27ae60;
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .application-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid;
+        }
+        .application-card.pending { border-left-color: #f39c12; }
+        .application-card.approved { border-left-color: #2ecc71; }
+        .application-card.rejected { border-left-color: #e74c3c; }
+        .account-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 15px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .deposit-info {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>MGD Bank</h1>
+            <div class="user-info">
+                <span>Welcome, <%= user.getFullName() %></span>
+                <a href="${pageContext.request.contextPath}/auth?action=logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard">
+        <div class="sidebar">
+            <ul>
+                <li><a href="${pageContext.request.contextPath}/dashboard">Dashboard</a></li>
+                <li><a href="${pageContext.request.contextPath}/account">My Accounts</a></li>
+                <li><a href="${pageContext.request.contextPath}/transfer">Transfer Funds</a></li>
+                <li><a href="${pageContext.request.contextPath}/loan">Loan Services</a></li>
+                <li class="active"><a href="${pageContext.request.contextPath}/apply-account">Open New Account</a></li>
+                <li><a href="${pageContext.request.contextPath}/profile">Profile</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <h2>Open New Bank Account</h2>
+            
+            <!-- Success/Error Messages -->
+            <% if (request.getAttribute("message") != null) { %>
+                <div class="alert success">
+                    ✅ ${message}
+                </div>
+            <% } %>
+            
+            <% if (request.getAttribute("error") != null) { %>
+                <div class="alert error">
+                    ❌ ${error}
+                </div>
+            <% } %>
+            
+            <div class="form-container">
+                <form action="${pageContext.request.contextPath}/apply-account" method="post">
+                    <h3>Personal Information</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name *</label>
+                            <input type="text" id="firstName" name="firstName" required 
+                                   placeholder="Enter your first name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="middleName">Middle Name</label>
+                            <input type="text" id="middleName" name="middleName" 
+                                   placeholder="Enter your middle name (optional)">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lastName">Last Name *</label>
+                            <input type="text" id="lastName" name="lastName" required 
+                                   placeholder="Enter your last name">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="accountType">Account Type *</label>
+                        <select id="accountType" name="accountType" required>
+                            <option value="">Select Account Type</option>
+                            <option value="SAVINGS">Savings Account</option>
+                            <option value="CURRENT">Current Account</option>
+                            <option value="SALARY">Salary Account</option>
+                            <option value="FIXED_DEPOSIT">Fixed Deposit</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="initialDeposit">Initial Deposit (₹) *</label>
+                        <input type="number" id="initialDeposit" name="initialDeposit" required 
+                               min="0" max="1000000" step="0.01"
+                               placeholder="Enter initial deposit amount" 
+                               value="0">
+                        <small style="color: #7f8c8d;">
+                            Minimum: ₹0 | Maximum: ₹10,00,000
+                            <span id="depositRequirements" style="display: none;">
+                                <br>Fixed Deposit requires minimum ₹1,000
+                            </span>
+                        </small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="permanentAddress">Permanent Address *</label>
+                        <textarea id="permanentAddress" name="permanentAddress" required 
+                                  placeholder="Enter your complete permanent address" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pinCode">PIN Code *</label>
+                            <input type="text" id="pinCode" name="pinCode" required 
+                                   placeholder="Enter 6-digit PIN code" 
+                                   pattern="[0-9]{6}" maxlength="6">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="panCardNumber">PAN Card Number *</label>
+                            <input type="text" id="panCardNumber" name="panCardNumber" required 
+                                   placeholder="Enter PAN card number (e.g., ABCDE1234F)"
+                                   pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" 
+                                   style="text-transform: uppercase">
+                        </div>
+                    </div>
+                    
+                    <div class="deposit-info">
+                        <h4>💰 Account Opening Information</h4>
+                        <p><strong>Savings Account:</strong> Minimum ₹0, earn 4% interest</p>
+                        <p><strong>Current Account:</strong> Minimum ₹0, no interest</p>
+                        <p><strong>Salary Account:</strong> Minimum ₹0, special benefits</p>
+                        <p><strong>Fixed Deposit:</strong> Minimum ₹1,000, higher interest rates</p>
+                    </div>
+                    
+                    <button type="submit">Submit Application</button>
+                </form>
+                
+                <!-- Application History -->
+                <% if (applications != null && !applications.isEmpty()) { %>
+                <div style="margin-top: 40px;">
+                    <h3>Your Account Applications</h3>
+                    <% for (AccountApplication app : applications) { %>
+                    <div class="application-card <%= app.getStatus().toLowerCase() %>">
+                        <h4><%= app.getAccountType() %> Account Application</h4>
+                        <p><strong>Name:</strong> <%= app.getFullName() %></p>
+                        <p><strong>Initial Deposit:</strong> ₹<%= String.format("%,.2f", app.getInitialDeposit()) %></p>
+                        <p><strong>Applied Date:</strong> <%= app.getAppliedDate() %></p>
+                        <p><strong>Status:</strong> 
+                            <span style="font-weight: bold; 
+                                color: <%= app.getStatus().equals("APPROVED") ? "#27ae60" : 
+                                         app.getStatus().equals("PENDING") ? "#f39c12" : "#e74c3c" %>">
+                                <%= app.getStatus() %>
+                            </span>
+                        </p>
+                        <% if (app.getAccountNumber() != null) { %>
+                        <div class="account-number">
+                            🏦 Account Number: <strong><%= app.getAccountNumber() %></strong>
+                        </div>
+                        <p style="color: #27ae60; font-weight: bold;">
+                            ✅ Account created successfully with initial balance: ₹<%= String.format("%,.2f", app.getInitialDeposit()) %>
+                        </p>
+                        <% } %>
+                    </div>
+                    <% } %>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dynamic minimum amount based on account type
+        document.getElementById('accountType').addEventListener('change', function() {
+            const initialDeposit = document.getElementById('initialDeposit');
+            const depositRequirements = document.getElementById('depositRequirements');
+            const accountType = this.value;
+            
+            if (accountType === 'FIXED_DEPOSIT') {
+                initialDeposit.min = 1000;
+                initialDeposit.value = 1000;
+                initialDeposit.placeholder = 'Minimum ₹1,000 for Fixed Deposit';
+                depositRequirements.style.display = 'inline';
+            } else {
+                initialDeposit.min = 0;
+                initialDeposit.value = 0;
+                initialDeposit.placeholder = 'Enter initial deposit amount';
+                depositRequirements.style.display = 'none';
+            }
+        });
+        
+        // Format initial deposit input
+        document.getElementById('initialDeposit').addEventListener('input', function(e) {
+            // Ensure positive values only
+            if (this.value < 0) {
+                this.value = 0;
+            }
+            // Ensure maximum limit
+            if (this.value > 1000000) {
+                this.value = 1000000;
+            }
+        });
+        
+        // PAN card number auto-formatting
+        document.getElementById('panCardNumber').addEventListener('input', function(e) {
+            this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        });
+        
+        // PIN code validation
+        document.getElementById('pinCode').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+</html>

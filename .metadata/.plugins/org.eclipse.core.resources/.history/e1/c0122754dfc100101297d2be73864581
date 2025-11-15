@@ -1,0 +1,86 @@
+//package com.mgdbank.model;
+//
+//import java.time.LocalDateTime;
+//
+//public class Account {
+//    private int accountId;
+//    private int userId;
+//    private String accountNumber;
+//    private String accountType;
+//    private double balance;
+//    private LocalDateTime createdDate;
+//    private String status;
+//    
+//    public Account() {}
+//    
+//    public Account(int userId, String accountNumber, String accountType) {
+//        this.userId = userId;
+//        this.accountNumber = accountNumber;
+//        this.accountType = accountType;
+//        this.balance = 0.0;
+//        this.status = "ACTIVE";
+//    }
+//    
+//    // Getters and Setters
+//    public int getAccountId() { return accountId; }
+//    public void setAccountId(int accountId) { this.accountId = accountId; }
+//    
+//    public int getUserId() { return userId; }
+//    public void setUserId(int userId) { this.userId = userId; }
+//    
+//    public String getAccountNumber() { return accountNumber; }
+//    public void setAccountNumber(String accountNumber) { this.accountNumber = accountNumber; }
+//    
+//    public String getAccountType() { return accountType; }
+//    public void setAccountType(String accountType) { this.accountType = accountType; }
+//    
+//    public double getBalance() { return balance; }
+//    public void setBalance(double balance) { this.balance = balance; }
+//    
+//    public LocalDateTime getCreatedDate() { return createdDate; }
+//    public void setCreatedDate(LocalDateTime createdDate) { this.createdDate = createdDate; }
+//    
+//    public String getStatus() { return status; }
+//    public void setStatus(String status) { this.status = status; }
+//}
+
+
+
+package com.mgdbank.model;
+
+public class Account {
+    private int accountId;
+    private String accountNumber;
+    private double balance;
+    private String accountType;
+    private int userId;
+    private String createdAt;
+    
+    public Account() {}
+    
+    public Account(String accountNumber, double balance, String accountType, int userId) {
+        this.accountNumber = accountNumber;
+        this.balance = balance;
+        this.accountType = accountType;
+        this.userId = userId;
+    }
+    
+    // Getters and Setters
+    public int getAccountId() { return accountId; }
+    public void setAccountId(int accountId) { this.accountId = accountId; }
+    
+    public String getAccountNumber() { return accountNumber; }
+    public void setAccountNumber(String accountNumber) { this.accountNumber = accountNumber; }
+    
+    public double getBalance() { return balance; }
+    public void setBalance(double balance) { this.balance = balance; }
+    
+    public String getAccountType() { return accountType; }
+    public void setAccountType(String accountType) { this.accountType = accountType; }
+    
+    public int getUserId() { return userId; }
+    public void setUserId(int userId) { this.userId = userId; }
+    
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+}

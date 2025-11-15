@@ -1,0 +1,187 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="com.mgdbank.model.User, com.mgdbank.model.Account, java.util.List" %>
+<%
+    if (session.getAttribute("user") == null) {
+        response.sendRedirect("login.jsp");
+        return;
+    }
+    
+    User user = (User) session.getAttribute("user");
+    List<Account> accounts = (List<Account>) request.getAttribute("accounts");
+    Double totalBalance = (Double) request.getAttribute("totalBalance");
+    Integer totalAccounts = (Integer) request.getAttribute("totalAccounts");
+    Integer recentTransactions = (Integer) request.getAttribute("recentTransactions");
+%>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - MGD Bank</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <style>
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid #3498db;
+        }
+        .stat-card.total-balance {
+            border-left-color: #2ecc71;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .stat-card.total-balance .stat-number {
+            color: white;
+            font-size: 36px;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .action-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            text-decoration: none;
+            color: #333;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .action-card:hover {
+            transform: translateY(-5px);
+            text-decoration: none;
+            color: #333;
+        }
+        .action-card.transfer {
+            border-top: 4px solid #2ecc71;
+        }
+        .action-card.accounts {
+            border-top: 4px solid #3498db;
+        }
+        .action-card.loan {
+            border-top: 4px solid #e74c3c;
+        }
+        .action-card.profile {
+            border-top: 4px solid #f39c12;
+        }
+        .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>MGD Bank</h1>
+            <div class="user-info">
+                <span>Welcome, ${user.fullName}</span>
+                <a href="${pageContext.request.contextPath}/auth?action=logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard">
+       <div class="sidebar">
+    <ul>
+        <li><a href="${pageContext.request.contextPath}/dashboard">Dashboard</a></li>
+        <li><a href="${pageContext.request.contextPath}/accounts">My Accounts</a></li>
+        <li><a href="${pageContext.request.contextPath}/transfer">Transfer Funds</a></li>
+        <li><a href="${pageContext.request.contextPath}/loan">Loan Services</a></li>
+        <li><a href="${pageContext.request.contextPath}/profile">Profile</a></li>
+    </ul>
+</div>
+        
+        <div class="main-content">
+            <h2>Banking Dashboard</h2>
+            
+            <!-- Dashboard Statistics -->
+            <div class="dashboard-stats">
+                <div class="stat-card total-balance">
+                    <h3>Total Balance</h3>
+                    <div class="stat-number">₹<%= String.format("%,.2f", totalBalance != null ? totalBalance : 0.00) %></div>
+                    <p>All Accounts</p>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Accounts</h3>
+                    <div class="stat-number"><%= totalAccounts != null ? totalAccounts : 0 %></div>
+                    <p>Active Accounts</p>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Recent Transactions</h3>
+                    <div class="stat-number"><%= recentTransactions != null ? recentTransactions : 0 %></div>
+                    <p>Last 30 Days</p>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <h3>Quick Actions</h3>
+            <div class="quick-actions">
+                <a href="transfer" class="action-card transfer">
+                    <div class="icon">💸</div>
+                    <h4>Transfer Money</h4>
+                    <p>Send money to other accounts</p>
+                </a>
+                
+                <a href="accounts" class="action-card accounts">
+                    <div class="icon">🏦</div>
+                    <h4>View Accounts</h4>
+                    <p>Check all your accounts</p>
+                </a>
+                
+                <a href="loan" class="action-card loan">
+                    <div class="icon">💰</div>
+                    <h4>Loan Services</h4>
+                    <p>Apply for loans</p>
+                </a>
+                
+                <a href="profile.jsp" class="action-card profile">
+                    <div class="icon">👤</div>
+                    <h4>Update Profile</h4>
+                    <p>Manage your profile</p>
+                </a>
+            </div>
+            
+            <!-- Recent Accounts Preview -->
+            <% if (accounts != null && !accounts.isEmpty()) { %>
+            <div style="margin-top: 40px;">
+                <h3>Your Accounts</h3>
+                <div class="accounts-preview">
+                    <% for (int i = 0; i < Math.min(accounts.size(), 3); i++) { 
+                        Account account = accounts.get(i);
+                    %>
+                    <div class="accounts-preview-card">
+                        <h4><%= account.getAccountType() %> Account</h4>
+                        <p class="accounts-number"><%= account.getAccountNumber() %></p>
+                        <p class="balance">₹<%= String.format("%,.2f", account.getBalance()) %></p>
+                    </div>
+                    <% } %>
+                </div>
+                <% if (accounts.size() > 3) { %>
+                <div style="text-align: center; margin-top: 15px;">
+                    <a href="accounts" class="view-all-btn">View All Accounts</a>
+                </div>
+                <% } %>
+            </div>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>
